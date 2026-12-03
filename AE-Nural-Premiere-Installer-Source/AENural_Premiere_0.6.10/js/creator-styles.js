@@ -1,0 +1,13 @@
+(function(){'use strict';
+window.AENuralCreatorStyles=[
+{id:'midnight-rush',name:'Midnight Rush',category:'Originals',kind:'midnight',isNew:true,twoLines:true,lineHeight:.78,weight:900,fontStyle:'italic',size:58,position:.61,accent:'#ffffff',font:'Archivo Expanded',stroke:false,upper:true,wordCount:3,sample:'THROUGH THE CITY',desc:'Wide italic capitals, cool glow and a quick flicker entrance.'},
+{id:'word-tiles',name:'Word Tiles',category:'Originals',kind:'tiles',isNew:true,weight:800,size:79,position:.8,accent:'#000000',textColor:'#ffffff',font:'Archivo SemiExpanded',stroke:false,wordCount:5,sample:'Every word finds its place',desc:'Spoken words reveal in their own softly rounded tiles.'},
+{id:'beast-punch',name:'Beast Punch',creator:'Mr.Beast Style',category:'Creators',kind:'beast',accent:'#ffe339',font:'Bangers',stroke:true,upper:true,wordCount:3,sample:'MAKE IT MASSIVE',desc:'Single-word comic punches with a spring entrance. Entertainment and challenges.'},
+{id:'gadzhi-editorial',name:'Warm Editorial',category:'Originals',kind:'editorial',accent:'#9fe3c2',textColor:'#f5f1e8',cardBackground:'#172522',font:'DM Sans',stroke:false,wordCount:5,sample:'Build something meaningful',desc:'Soft ivory lettering with a mint spoken-word highlight. Refined and easy to read.'},
+{id:'hormozi-focus',name:'Bold Focus',category:'Originals',kind:'mentor',accent:'#b8ff39',font:'Montserrat',stroke:true,upper:true,wordCount:3,sample:'VALUE BEFORE EVERYTHING',desc:'Bold short phrases with a bright word-by-word highlight. Business and coaching.'},
+{id:'podcast-punch',name:'Podcast Punch',category:'Originals',kind:'podcast',accent:'#ec8dff',font:'Poppins',stroke:false,wordCount:5,sample:'Make every word matter',desc:'Candy-colour depth with a bouncing active word. Interviews and podcast clips.'},
+{id:'marker-notes',name:'Marker Notes',category:'Originals',kind:'marker',accent:'#ffcd54',font:'DM Sans',stroke:false,wordCount:5,sample:'One idea changes everything',desc:'A moving marker underline follows each word. Tutorials and explainers.'},
+{id:'typewriter',name:'Typewriter',category:'Originals',kind:'typewriter',accent:'#a3ff59',font:'Space Grotesk',stroke:false,wordCount:5,sample:'A story worth telling',desc:'Letters reveal within each spoken word, with a blinking cursor. Documentary and narrative.'},
+{id:'future-words',name:'Future Words',category:'Originals',kind:'watermark',accent:'#ffffff',font:'Montserrat',stroke:false,wordCount:5,sample:'Your next idea starts here',desc:'Upcoming words wait dimmed, then light up as they are spoken. Clean social captions.'}
+];
+}());

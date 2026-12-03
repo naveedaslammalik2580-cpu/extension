@@ -1,0 +1,8 @@
+{
+  "version": "0.6.10",
+  "apiBase": "https://aenural.com/api/premiere",
+  "websiteOrigin": "https://aenural.com",
+  "hubId": "aenural-premiere-captions",
+  "publisherSubject": "",
+  "updateManifestUrl": null
+}

@@ -1,0 +1,21 @@
+/* Optional presentation layer only. Original surface and text colours are inherited. */
+.motion-polish .product{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;box-shadow:inset 0 1px 0 #ffffff09}
+.motion-polish .product:hover,.motion-polish .product:focus-visible{transform:translateY(-1px);box-shadow:0 5px 18px #0003,0 0 16px #a3ff591a}
+.motion-polish .product:active{transform:scale(.988)}
+.motion-polish .product>span:last-child{transition:transform .18s ease}
+.motion-polish .product:hover>span:last-child{transform:translateX(3px)}
+.motion-polish .product-icon{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;padding:10px;flex:none;box-sizing:border-box}
+.product-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+.motion-polish .new-badge{box-shadow:0 0 9px #a3ff5926}
+.motion-polish .template:hover{box-shadow:0 4px 16px #0003,inset 0 1px 0 #ffffff09}
+.motion-polish .primary{transition:box-shadow .18s,transform .18s}.motion-polish .primary:hover{box-shadow:0 0 16px #a3ff592e;transform:translateY(-1px)}.motion-polish .primary:active{transform:scale(.987)}
+.motion-polish .screen:not([hidden]),.motion-polish .page:not([hidden]){animation:motionEnter .28s cubic-bezier(.2,.8,.2,1)}
+.motion-orbit{position:relative;width:116px;height:116px;display:grid;place-items:center;margin:45px auto 25px}
+.motion-ring,.motion-inner,.motion-core{position:absolute;border-radius:50%;pointer-events:none}
+.motion-ring{inset:0;border:2px solid #a3ff5912;border-top-color:#a3ff59;border-right-color:#a3ff5966;box-shadow:0 0 20px #a3ff5914;animation:orbit 2.4s cubic-bezier(.45,.05,.55,.95) infinite}
+.motion-inner{inset:12px;border:1px dashed #a3ff594d;animation:orbit 4s linear reverse infinite}
+.motion-core{inset:23px;background:radial-gradient(circle,#a3ff592b,transparent 72%);animation:breath 2.5s ease-in-out infinite}
+.motion-orbit>svg{width:32px;height:32px;fill:none;stroke:#a3ff59;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;z-index:1}
+.motion-bar{width:210px;height:4px;border-radius:8px;overflow:hidden;background:#ffffff0b;margin:22px auto}.motion-bar span{display:block;height:100%;width:42%;border-radius:8px;background:linear-gradient(90deg,#a3ff5926,#a3ff59,#a3ff5926);animation:motionShimmer 1.8s ease-in-out infinite}
+@keyframes orbit{to{transform:rotate(360deg)}}@keyframes breath{50%{transform:scale(1.1);opacity:.55}}@keyframes motionShimmer{from{transform:translateX(-110%)}to{transform:translateX(350%)}}@keyframes motionEnter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
