@@ -2,7 +2,7 @@
 (function(){'use strict';
 var req=typeof require==='function'?require:window.cep_node&&window.cep_node.require;
 var config=null,token='',generation=0,vaultQueue=Promise.resolve(),restorePromise=null;
-function native(){if(!req)throw new Error('Open AENural inside After Effects on Windows.');return req;}
+function native(){if(!req)throw new Error('Open AENural inside Premiere Pro on Windows.');return req;}
 function api(method,route,body,manifestUrl){return new Promise(function(resolve,reject){
  if(!config||(!config.apiBase&&!manifestUrl)){reject(new Error('Website sign-in is being connected. Please try again after setup is complete.'));return;}
  var r=native(),url=new URL(manifestUrl||config.apiBase.replace(/\/$/,'')+route);HubPolicy.trusted(url.href,manifestUrl?config.websiteOrigin:config.apiBase);

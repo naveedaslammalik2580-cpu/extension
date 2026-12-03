@@ -95,19 +95,17 @@
       childProcess = require("child_process");
       path = require("path");
       fs = require("fs");
-      candidates = [
-        path.join(this.getExtensionPath(), "runtime", "start-server.bat")
-      ];
-      for (i = 0; i < candidates.length; i++) {
-        if (fs.existsSync(candidates[i])) { launcher = candidates[i]; break; }
-      }
-      if (!launcher) {
+      var serverScript = path.join(this.getExtensionPath(), "runtime", "server.py");
+      if (!fs.existsSync(serverScript)) {
         return { ok: false, message: "Install the AE Nural Captions engine package first." };
       }
-      var python = path.join(path.dirname(launcher), ".venv", "Scripts", "pythonw.exe");
+      var python = path.join(path.dirname(serverScript), ".venv", "Scripts", "pythonw.exe");
+      if (!fs.existsSync(python)) {
+        python = path.join(path.dirname(serverScript), ".venv", "Scripts", "python.exe");
+      }
       if (!fs.existsSync(python)) return {ok:false,message:"Run AE Nural Setup again, then reopen Premiere."};
-      var child = childProcess.spawn(python, [path.join(path.dirname(launcher), "server.py")], {
-        cwd: path.dirname(launcher),
+      var child = childProcess.spawn(python, [serverScript], {
+        cwd: path.dirname(serverScript),
         detached: true,
         windowsHide: true,
         stdio: "ignore"

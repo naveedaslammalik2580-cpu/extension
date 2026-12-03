@@ -1,4 +1,32 @@
-/* global app, File, Folder, ProjectItemType, Sequence, Time, JSON, decodeURIComponent, encodeURIComponent */
+/* global app, File, Folder, ProjectItemType, Sequence, Time, decodeURIComponent, encodeURIComponent */
+/* Self-contained JSON for ExtendScript hosts without native JSON. */
+if (!$.global.JSON) {
+  $.global.JSON = (function () {
+    function quote(s) { return '"' + String(s).replace(/["\\\x00-\x1f]/g, function (c) { var n = c.charCodeAt(0).toString(16); return c === '"' ? '\\"' : c === '\\' ? '\\\\' : '\\u' + ('0000' + n).slice(-4); }) + '"'; }
+    function stringify(v) {
+      if (v === null) { return 'null'; }
+      var kind = typeof v, i, parts = [];
+      if (kind === 'string') { return quote(v); }
+      if (kind === 'boolean') { return String(v); }
+      if (kind === 'number') { return isFinite(v) ? String(v) : 'null'; }
+      if (v instanceof Array) { for (i = 0; i < v.length; i++) { parts.push(stringify(v[i]) || 'null'); } return '[' + parts.join(',') + ']'; }
+      if (kind === 'object') { for (i in v) { if (Object.prototype.hasOwnProperty.call(v, i)) { var item = stringify(v[i]); if (item !== undefined) { parts.push(quote(i) + ':' + item); } } } return '{' + parts.join(',') + '}'; }
+    }
+    function parse(text) {
+      text = String(text); var at = 0;
+      function fail() { throw Error('Invalid JSON at ' + at); }
+      function ws() { while (at < text.length && /\s/.test(text.charAt(at))) { at++; } }
+      function str() { var out = ''; at++; while (at < text.length) { var c = text.charAt(at++); if (c === '"') { return out; } if (c === '\\') { var e = text.charAt(at++), map = { '"': '"', '\\': '\\', '/': '/', b: '\b', f: '\f', n: '\n', r: '\r', t: '\t' }; if (e === 'u') { var hex = text.substr(at, 4); if (!/^[0-9a-fA-F]{4}$/.test(hex)) { fail(); } out += String.fromCharCode(parseInt(hex, 16)); at += 4; } else if (Object.prototype.hasOwnProperty.call(map, e)) { out += map[e]; } else { fail(); } } else { if (c.charCodeAt(0) < 32) { fail(); } out += c; } } fail(); }
+      function value() { ws(); var c = text.charAt(at), out, key, m; if (c === '"') { return str(); } if (c === '[') { at++; out = []; ws(); if (text.charAt(at) === ']') { at++; return out; } while (true) { out.push(value()); ws(); c = text.charAt(at++); if (c === ']') { return out; } if (c !== ',') { fail(); } } }
+        if (c === '{') { at++; out = {}; ws(); if (text.charAt(at) === '}') { at++; return out; } while (true) { ws(); if (text.charAt(at) !== '"') { fail(); } key = str(); ws(); if (text.charAt(at++) !== ':') { fail(); } out[key] = value(); ws(); c = text.charAt(at++); if (c === '}') { return out; } if (c !== ',') { fail(); } } }
+        for (var i = 0; i < 3; i++) { var token = ['true', 'false', 'null'][i]; if (text.substr(at, token.length) === token) { at += token.length; return [true, false, null][i]; } }
+        m = /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/.exec(text.slice(at)); if (!m) { fail(); } at += m[0].length; return Number(m[0]); }
+      var result = value(); ws(); if (at !== text.length) { fail(); } return result;
+    }
+    return { parse: parse, stringify: stringify };
+  }());
+}
+var JSON = $.global.JSON;
 var AENuralPremiere = AENuralPremiere || (function () {
   var TICKS_PER_SECOND = 254016000000;
 
@@ -311,14 +339,16 @@ AENuralPremiere.importOverlay = function (encoded) {
 AENuralPremiere.timelineSource = function(){
  try{var s=app.project.activeSequence;if(!s)throw Error('Open a Premiere sequence first.');var tracks=[],parts=[String(s.sequenceID)];
  for(var i=0;i<s.audioTracks.numTracks;i++){var t=s.audioTracks[i];if(t.clips.numItems)tracks.push({index:i,name:t.name||('Audio '+(i+1)),clips:t.clips.numItems});for(var j=0;j<t.clips.numItems;j++){var c=t.clips[j];parts.push([i,c.nodeId,c.start.ticks,c.end.ticks,c.inPoint.ticks,c.disabled].join(':'));}}
- var info=JSON.parse(decodeURIComponent(AENuralPremiere.overlayInfo().slice(3)));info.tracks=tracks;info.signature=parts.join('|');return 'OK|'+encodeURIComponent(JSON.stringify(info));
- }catch(e){return 'ERR|'+encodeURIComponent(String(e));}
+ var overlayRaw=AENuralPremiere.overlayInfo();if(overlayRaw.indexOf('OK|')!==0)throw Error(overlayRaw.indexOf('ERR|')===0?decodeURIComponent(overlayRaw.slice(4)):'Could not read sequence info.');
+ var info=JSON.parse(decodeURIComponent(overlayRaw.slice(3)));info.tracks=tracks;info.signature=parts.join('|');return 'OK|'+encodeURIComponent(JSON.stringify(info));
+ }catch(e){return 'ERR|'+encodeURIComponent(e.message||String(e));}
 };
 AENuralPremiere.exportTrack = function(encoded){
  var saved=[];
  try{var d=JSON.parse(decodeURIComponent(encoded)),s=app.project.activeSequence;
  if(!s||String(s.sequenceID)!==d.sequenceId)throw Error('The sequence changed. Refresh audio tracks.');
- if(d.signature!==JSON.parse(decodeURIComponent(AENuralPremiere.timelineSource().slice(3))).signature)throw Error('The timeline changed. Refresh audio tracks.');
+ var sourceRaw=AENuralPremiere.timelineSource();if(sourceRaw.indexOf('OK|')!==0)throw Error(sourceRaw.indexOf('ERR|')===0?decodeURIComponent(sourceRaw.slice(4)):'Could not read the active timeline.');
+ if(d.signature!==JSON.parse(decodeURIComponent(sourceRaw.slice(3))).signature)throw Error('The timeline changed. Refresh audio tracks.');
  var idx=Number(d.track);if(idx<0||idx>=s.audioTracks.numTracks||!s.audioTracks[idx].clips.numItems)throw Error('The selected track has no audio.');
  var preset=new File(d.preset);if(!preset.exists)throw Error('Audio export component is missing. Reinstall the extension.');
  var file=new File(Folder.temp.fsName+'/aenural-audio-'+new Date().getTime()+'.wav');

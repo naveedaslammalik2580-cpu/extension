@@ -42,10 +42,13 @@ try:
     for attempt in range(60):
         try:
             with local_http.open('http://127.0.0.1:17843/health',timeout=2) as reply:
-                if json.load(reply).get('version') != '0.6.10':
-                    raise RuntimeError('Old service is running. Close Premiere and run the new setup.')
-                status('ready');break
-        except Exception:time.sleep(1)
+                version=json.load(reply).get('version')
+        except Exception:
+            time.sleep(1)
+            continue
+        if version != '0.6.10':
+            raise RuntimeError('Old service is running. Close Premiere and run the new setup.')
+        status('ready');break
     else:raise RuntimeError('Caption service did not start. See engine.log.')
 except Exception as exc:
     status('error',str(exc));sys.exit(1)

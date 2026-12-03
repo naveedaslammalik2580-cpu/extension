@@ -1,4 +1,4 @@
-﻿param(
+param(
   [string]$ExtensionId = "com.aenural.captions.premiere",
   [string]$TransactionFile
 )
@@ -17,7 +17,7 @@ if ($ExtensionId -notmatch "^[A-Za-z0-9._-]+$") {
 $premiere = Get-Process -ErrorAction SilentlyContinue |
   Where-Object { $_.ProcessName -eq "Adobe Premiere Pro" }
 if ($premiere) {
-  throw "Premiere Pro is running. Close it, then run INSTALL_ME.bat again."
+  throw "Premiere Pro is running. Close it, then run setup again."
 }
 
 New-Item -ItemType Directory -Force -Path $extensionsRoot | Out-Null

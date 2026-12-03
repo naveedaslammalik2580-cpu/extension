@@ -89,7 +89,7 @@ def build_setup(version):
     worker = OUTPUT.parent / "install.ps1"
     setup_text = (build / "Setup.cs").read_text(encoding="utf-8-sig")
     setup.write_text(setup_text.replace("Premiere 0.6.10 Setup", f"Premiere {version} Setup")
-                     .replace('Text="v0.6.10"', f'Text="v{version}"')
+                     .replace('AddLabel("v0.6.10"', f'AddLabel("v{version}"')
                      .replace('ReleaseVersion="0.6.10"', f'ReleaseVersion="{version}"'), encoding="utf-8-sig")
     worker_text = (build / "install.ps1").read_text(encoding="utf-8-sig")
     worker.write_text(worker_text.replace("$health.version -ne '0.6.10'", f"$health.version -ne '{version}'"),

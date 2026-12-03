@@ -294,6 +294,8 @@ class Handler(BaseHTTPRequestHandler):
             if length < 0 or length > 2_000_000:
                 raise ValueError("Request is too large.")
             payload = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid request body.")
             path = urlparse(self.path).path
             if path == "/models/download":
                 name = str(payload.get("model", "base"))
@@ -303,8 +305,6 @@ class Handler(BaseHTTPRequestHandler):
                     {"ok": True, "model": name, "message": "Model is ready."},
                 )
                 return
-            if not isinstance(payload, dict):
-                raise ValueError("Invalid request body.")
             if path == "/convert/mkv-mp4":
                 if not hmac.compare_digest(str(payload.get('token','')),CONVERTER_TOKEN):
                     self.send_json(403,{'ok':False,'error':'Reopen the panel to connect to the local converter.'})
