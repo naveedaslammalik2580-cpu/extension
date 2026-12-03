@@ -15,6 +15,8 @@ function paid(){return !!account&&(account.entitlements||[]).some(function(e){re
 function drawSilence(usage){if(!usage||!$('silenceUsage'))return;$('silenceUsage').textContent=usage.unlimited?'Unlimited Silence Remover access. Analysis is free.':usage.remaining+' of '+usage.limit+' free applies remaining. Analysis is free.';}
 function draw(){
  $('accountIdentity').textContent=account?account.user.email+(account.plan==='free'?' · Free plan':''):'Connect your AENural account';
+ if(account&&account.user&&account.user.email){try{localStorage.setItem('aenural-account-email',account.user.email);}catch(ignore){}if($('accountEmail'))$('accountEmail').value=account.user.email;}
+ if($('accountEmailBox'))$('accountEmailBox').hidden=hasAccount();
  $('accountSignIn').hidden=hasAccount();
  $('accountSignUp').hidden=hasAccount();
  $('accountSignOut').hidden=!hasAccount();
@@ -47,13 +49,18 @@ function refresh(force){
 function ensure(){if(!hasAccount())return Promise.reject(Error('Sign in to your AENural account to use this tool.'));return refresh(false);}
 function signIn(){
  if(!config){status('Please wait while AE Nural starts.');return;}
- if(!config.apiBase){openAccountPage('/sign-in');return;}
- var attempt=++loginEpoch; $('accountSignIn').disabled=true;status('Opening website sign-in…');
- runtime.api('POST','/auth/device/start',{hub_id:config.hubId}).then(function(flow){
+ var email=($('accountEmail')?$('accountEmail').value:'').trim();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status('Enter the email address for your website account.');if($('accountEmail'))$('accountEmail').focus();return;}
+ try{localStorage.setItem('aenural-account-email',email);}catch(ignore){}
+ if(!config.apiBase){openAccountPage('/sign-in?email='+encodeURIComponent(email));return;}
+ var attempt=++loginEpoch; $('accountSignIn').disabled=true;status('Verifying '+email+' with website…');
+ runtime.api('POST','/auth/device/start',{hub_id:config.hubId,email:email}).then(function(flow){
   if(attempt!==loginEpoch)return;
   if(!flow.device_code||!flow.verification_uri||!/^[A-F0-9]{10}$/.test(flow.user_code||'')||flow.expires_in<1||flow.expires_in>900)throw Error('Invalid sign-in response.');
-  runtime.open(flow.verification_uri);var end=Date.now()+flow.expires_in*1000;
-  status('Enter code '+flow.user_code+' on the website to connect this panel.');
+  var verifyUrl=new URL(flow.verification_uri);
+  if(!verifyUrl.searchParams.has('email'))verifyUrl.searchParams.set('email',email);
+  runtime.open(verifyUrl.href);var end=Date.now()+flow.expires_in*1000;
+  status('Confirm '+email+' on the website (code '+flow.user_code+') to unlock AE Nural.');
   function poll(){
    if(attempt!==loginEpoch)return;
    if(Date.now()>end){$('accountSignIn').disabled=false;status('Sign-in expired. Please try again.');return;}
@@ -134,6 +141,10 @@ $('accountInstall').onclick=function(){
  },function(error){$('accountUpdateStatus').textContent=error.message;}).then(function(){updateBusy=false;});
 };
 $('accountSignIn').onclick=signIn;
+if($('accountEmail')){
+ try{$('accountEmail').value=localStorage.getItem('aenural-account-email')||'';}catch(ignore){}
+ $('accountEmail').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();signIn();}};
+}
 $('accountSignUp').onclick=function(){openAccountPage('/sign-up');};
 $('accountSignOut').onclick=function(){loginEpoch++;epoch++;pending=null;invalidate(true);runtime.logout().then(function(revoked){status(revoked?'Signed out.':'Signed out on this PC. Server sign-out could not be confirmed.');}).catch(function(){status('Could not clear your saved sign-in. Try again.');});};
 $('accountRefresh').onclick=function(){refresh(true).catch(function(){});};
